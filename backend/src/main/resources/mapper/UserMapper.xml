@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.mvc.mapper.UserMapper">
+
+    <resultMap id="UserMap" type="com.mvc.domain.user.User">
+        <id     property="id"       column="id"/>
+        <result property="email"    column="email"/>
+        <result property="name"     column="name"/>
+        <result property="password" column="password"/>
+        <result property="userRole" column="user_role"/>
+    </resultMap>
+
+    <select id="findById" parameterType="long" resultMap="UserMap">
+        SELECT id, email, name, password, user_role
+        FROM Users
+        WHERE id = #{UserId}
+    </select>
+
+    <select id="checkEmailDuplication" parameterType="string" resultType="int">
+        SELECT COUNT(*)
+        FROM Users
+        WHERE email = #{email}
+    </select>
+
+    <insert id="insertUser"
+            parameterType="com.mvc.domain.user.User"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO Users (email, name, password, user_role)
+        VALUES (#{email}, #{name}, #{password}, #{userRole})
+    </insert>
+
+    <update id="updatePasswordAndName" parameterType="com.mvc.dto.UpdateRequest">
+        UPDATE Users
+        SET
+            password = #{password},
+            name = #{name}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword" parameterType="com.mvc.dto.UpdateRequest">
+        UPDATE Users
+        SET
+            password = #{password}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateName" parameterType="com.mvc.dto.UpdateRequest">
+        UPDATE Users
+        SET
+            name = #{name}
+        WHERE id = #{id}
+    </update>
+</mapper>

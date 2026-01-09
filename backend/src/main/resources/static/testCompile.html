@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Compile Test</title>
+</head>
+<body>
+    <h1>Compile Test Page</h1>
+
+    <form id="compileForm">
+        <label>Code:</label><br/>
+        <textarea id="code" name="code" rows="12" cols="80"></textarea><br/><br/>
+
+        <label>Stdin:</label><br/>
+        <input type="text" id="stdin" name="stdin" size="80"><br/><br/>
+
+        <button type="button" onclick="sendCompile()">Compile</button>
+    </form>
+
+    <h2>Result</h2>
+    <pre id="result"></pre>
+
+    <script>
+    function sendCompile() {
+        const code = document.getElementById("code").value;
+        const stdin = document.getElementById("stdin").value;
+
+        fetch("/compile", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                code: code,
+                stdin: stdin
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("result").textContent = JSON.stringify(data, null, 4);
+        })
+        .catch(err => {
+            document.getElementById("result").textContent = err.toString();
+        });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mvc.mapper.CodingTestMapper">
+
+    <insert id="createCodingTest"
+            parameterType="com.mvc.domain.codingtest.CodingTest"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO coding_tests (
+            title,
+            start_time,
+            exam_duration,
+            access_code
+        ) VALUES (
+                     #{title},
+                     #{startTime},
+                     #{examDuration},
+                     #{accessCode}
+                 )
+    </insert>
+
+    <insert id="setTestProblem">
+        INSERT INTO test_problems (
+            test_id,
+            problem_id
+        ) VALUES (
+                     #{testId},
+                     #{problemId}
+                 )
+    </insert>
+
+    <select id="existsByAccessCode" parameterType="string" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM coding_tests
+            WHERE access_code = #{accessCode}
+        )
+    </select>
+
+    <select id="findByAccessCode" resultType="com.mvc.domain.codingtest.CodingTest">
+        SELECT
+            id,
+            title,
+            start_time AS startTime,
+            exam_duration AS examDuration,
+            access_code AS accessCode
+        FROM
+            coding_tests
+        WHERE
+            access_code = #{accessCode}
+    </select>
+
+    <select id="getProblemNumbersInTest" resultType="long">
+        SELECT
+            problem_id
+        FROM
+            test_problems
+        WHERE
+            test_id = #{testId}
+        ORDER BY problem_id ASC
+    </select>
+
+    <select id="countTestRecord" resultType="int">
+        SELECT COUNT(*) FROM user_test_records
+        WHERE user_id = #{userId} AND test_id = #{testId}
+    </select>
+
+    <insert id="insertTestRecord">
+        INSERT INTO user_test_records (user_id, test_id)
+        VALUES (#{userId}, #{testId})
+    </insert>
+
+    <select id="findByUserId" resultType="com.mvc.domain.codingtest.CodingTest">
+        SELECT
+            ct.id,
+            ct.title,
+            ct.start_time AS startTime,
+            ct.exam_duration AS examDuration,
+            ct.access_code AS accessCode
+        FROM
+            coding_tests ct
+                JOIN
+            user_test_records utr ON ct.id = utr.test_id
+        WHERE
+            utr.user_id = #{userId}
+        ORDER BY
+            ct.start_time DESC
+    </select>
+
+    <select id="findTestProblemIdsByTestId" resultType="long">
+        SELECT id
+        FROM test_problems
+        WHERE test_id = #{testId}
+    </select>
+
+    <insert id="insertInitialTestCodes">
+        INSERT INTO user_test_codes (user_id, test_problem_id, code)
+        VALUES
+        <foreach collection="testProblemIds" item="tpId" separator=",">
+            (#{userId}, #{tpId}, #{initialCode})
+        </foreach>
+    </insert>
+
+    <select id="findUserCodeStringsByTestId" resultType="string">
+        SELECT
+            utc.code
+        FROM user_test_codes utc
+                 JOIN test_problems tp ON utc.test_problem_id = tp.id
+        WHERE utc.user_id = #{userId} AND tp.test_id = #{testId}
+        ORDER BY tp.problem_id ASC
+    </select>
+
+    <select id="findTestProblemId" resultType="long">
+        SELECT id
+        FROM test_problems
+        WHERE test_id = #{testId} AND problem_id = #{problemId}
+    </select>
+
+    <update id="updateUserTestCode">
+        UPDATE user_test_codes
+        SET code = #{code}
+        WHERE user_id = #{userId} AND test_problem_id = #{testProblemId}
+    </update>
+
+</mapper>

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.mvc.mapper.CodeNoteMapper">
+
+    <!-- =========================
+         ResultMap
+         ========================= -->
+    <resultMap id="CodeNoteMap" type="com.mvc.domain.codenote.CodeNote">
+        <id property="id" column="id"/>
+
+        <result property="userId" column="user_id"/>
+        <result property="problemId" column="problem_id"/>
+
+        <result property="title" column="title"/>
+        <result property="code" column="code"/>
+        <result property="memo" column="memo"/>
+
+        <!-- 추가된 컬럼 -->
+        <result property="state" column="state"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- userId와 problemId로 CodeNote 찾기 -->
+    <select id="findByUserIdAndProblemId" resultMap="CodeNoteMap">
+        SELECT
+            id,
+            user_id,
+            problem_id,
+            title,
+            code,
+            memo,
+            state,
+            created_at,
+            updated_at
+        FROM code_notes
+        WHERE user_id = #{userId}
+          AND problem_id = #{problemId}
+    </select>
+
+    <!-- userId가 users 테이블에 존재하는지 확인 -->
+    <select id="checkUserExists" resultType="int">
+        SELECT COUNT(*)
+        FROM users
+        WHERE id = #{userId}
+    </select>
+
+    <!-- problemId가 problems 테이블에 존재하는지 확인 -->
+    <select id="checkProblemExists" resultType="int">
+        SELECT COUNT(*)
+        FROM problems
+        WHERE id = #{problemId}
+    </select>
+
+    <!-- problems 테이블에서 problemId로 title 가져오기 -->
+    <select id="getProblemTitle" resultType="string">
+        SELECT title
+        FROM problems
+        WHERE id = #{problemId}
+    </select>
+
+    <!-- CodeNote 생성 -->
+    <!-- created_at/updated_at은 DB DEFAULT/ON UPDATE로 자동 관리하므로 INSERT에 넣지 않음 -->
+    <insert id="insertCodeNote" parameterType="com.mvc.domain.codenote.CodeNote">
+        INSERT INTO code_notes (user_id, problem_id, title, code, memo, state)
+        VALUES (#{userId}, #{problemId}, #{title}, #{code}, #{memo}, #{state})
+    </insert>
+
+    <!-- CodeNote 수정 -->
+    <!-- updated_at은 ON UPDATE CURRENT_TIMESTAMP로 자동 갱신되므로 직접 세팅하지 않음 -->
+    <update id="updateCodeNote" parameterType="com.mvc.domain.codenote.CodeNote">
+        UPDATE code_notes
+        SET
+            code = #{code},
+            memo = #{memo},
+            state = #{state}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM code_notes
+        WHERE id = #{id}
+    </delete>
+
+    <select id="findAllCodeNotesByUserId" resultMap="CodeNoteMap">
+        SELECT
+            id,
+            user_id,
+            problem_id,
+            title,
+            code,
+            memo,
+            state,
+            created_at,
+            updated_at
+        FROM code_notes
+        WHERE user_id = #{userId}
+        ORDER BY id DESC
+    </select>
+
+    <select id="findCodeNotesByUserIdAndKeyword" resultMap="CodeNoteMap">
+        SELECT
+            id,
+            user_id,
+            problem_id,
+            title,
+            code,
+            memo,
+            state,
+            created_at,
+            updated_at
+        FROM code_notes
+        WHERE user_id = #{userId}
+          AND (
+            title LIKE CONCAT('%', #{keyword}, '%')
+                OR CAST(problem_id AS CHAR) LIKE CONCAT('%', #{keyword}, '%')
+            )
+        ORDER BY id DESC
+    </select>
+
+</mapper>

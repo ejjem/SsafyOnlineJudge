@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.security.auth.mapper.RefreshTokenMapper">
+
+    <resultMap id="RefreshTokenMap" type="com.security.auth.domain.RefreshToken">
+        <id property="id" column="id"/>
+        <result property="userEmail" column="user_email"/>
+        <result property="tokenHash" column="token_hash"/>
+        <result property="expiresAt" column="expires_at"/>
+        <result property="revoked" column="revoked"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.security.auth.domain.RefreshToken" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO refresh_tokens (user_email, token_hash, expires_at, revoked, created_at)
+        VALUES (#{userEmail}, #{tokenHash}, #{expiresAt}, FALSE, NOW())
+    </insert>
+
+    <select id="findValidByHash" resultMap="RefreshTokenMap">
+        SELECT *
+        FROM refresh_tokens
+        WHERE token_hash = #{tokenHash}
+          AND revoked = FALSE
+          AND expires_at > NOW()
+            LIMIT 1
+    </select>
+
+    <update id="revokeById">
+        UPDATE refresh_tokens
+        SET revoked = TRUE
+        WHERE id = #{id}
+          AND revoked = FALSE
+    </update>
+
+    <update id="revokeAllByUserEmail">
+        UPDATE refresh_tokens
+        SET revoked = TRUE
+        WHERE user_email = #{userEmail}
+          AND revoked = FALSE
+    </update>
+
+</mapper>

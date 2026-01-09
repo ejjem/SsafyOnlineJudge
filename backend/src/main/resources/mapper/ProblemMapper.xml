@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.mvc.mapper.ProblemMapper">
+
+    <!-- DB problems -> ProblemEntity 매핑 -->
+    <resultMap id="ProblemEntityMap" type="com.mvc.dto.ProblemEntity">
+        <id     property="id"           column="id"/>
+        <result property="timeLimit"    column="time_limit"/>
+        <result property="memoryLimit"  column="memory_limit"/>
+        <result property="title"        column="title"/>
+        <result property="problemContent" column="problem_content"/>
+        <result property="inputContent"   column="input_content"/>
+        <result property="outputContent"  column="output_content"/>
+        <result property="limitContent"   column="limit_content"/>
+    </resultMap>
+
+    <!-- 문제 조회 -->
+    <select id="findById" parameterType="long" resultMap="ProblemEntityMap">
+        SELECT
+            id,
+            time_limit,
+            memory_limit,
+            title,
+            problem_content,
+            input_content,
+            output_content,
+            limit_content
+        FROM problems
+        WHERE id = #{id}
+    </select>
+
+    <!-- 문제 저장 -->
+    <!-- MySQL 기준 ON DUPLICATE KEY. 싫으면 밑의 ON DUPLICATE 구문만 삭제하면 됨 -->
+    <insert id="insertProblem" parameterType="com.mvc.dto.ProblemEntity">
+        INSERT INTO problems (
+            id,
+            time_limit,
+            memory_limit,
+            title,
+            problem_content,
+            input_content,
+            output_content,
+            limit_content
+        )
+        VALUES (
+                   #{id},
+                   #{timeLimit},
+                   #{memoryLimit},
+                   #{title},
+                   #{problemContent},
+                   #{inputContent},
+                   #{outputContent},
+                   #{limitContent}
+               )
+    </insert>
+
+    <!-- input 예시 조회 -->
+    <select id="findInputExamples" parameterType="long" resultType="string">
+        SELECT example
+        FROM input_examples
+        WHERE problem_id = #{problemId}
+    </select>
+
+    <!-- output 예시 조회 -->
+    <select id="findOutputExamples" parameterType="long" resultType="string">
+        SELECT example
+        FROM output_examples
+        WHERE problem_id = #{problemId}
+    </select>
+
+    <!-- input 예시 전체 삭제 -->
+    <delete id="deleteInputExamples" parameterType="long">
+        DELETE FROM input_examples
+        WHERE problem_id = #{problemId}
+    </delete>
+
+    <!-- output 예시 전체 삭제 -->
+    <delete id="deleteOutputExamples" parameterType="long">
+        DELETE FROM output_examples
+        WHERE problem_id = #{problemId}
+    </delete>
+
+    <!-- input 예시 일괄 insert -->
+    <insert id="insertInputExamples" parameterType="map">
+        INSERT INTO input_examples (problem_id, example)
+        VALUES
+        <foreach collection="examples" item="ex" separator=",">
+            (#{problemId}, #{ex})
+        </foreach>
+    </insert>
+
+    <!-- output 예시 일괄 insert -->
+    <insert id="insertOutputExamples" parameterType="map">
+        INSERT INTO output_examples (problem_id, example)
+        VALUES
+        <foreach collection="examples" item="ex" separator=",">
+            (#{problemId}, #{ex})
+        </foreach>
+    </insert>
+
+</mapper>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mvc.mapper.NoticeMapper">
+
+    <select id="findByType" resultType="Notice">
+        SELECT * FROM notices WHERE type = #{type} ORDER BY id DESC
+    </select>
+
+    <insert id="insertNotice" parameterType="Notice" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notices (type, title, content, author_id)
+        VALUES (#{type}, #{title}, #{content}, #{authorId})
+    </insert>
+
+    <update id="updateNotice" parameterType="Notice">
+        UPDATE notices
+        SET title = #{title}, content = #{content}, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>
